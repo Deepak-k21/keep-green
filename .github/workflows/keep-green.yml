@@ -1,0 +1,26 @@
+name: keep-green
+
+on:
+  schedule:
+    - cron: '30 4 * * *'   # daily at 04:30 UTC (10:00 IST)
+  workflow_dispatch:        # run it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Daily commits
+        run: |
+          git config user.name  "Deepak-k21"
+          git config user.email "179693442+Deepak-k21@users.noreply.github.com"
+          N=$(( (RANDOM % 4) + 1 ))
+          for i in $(seq 1 $N); do
+            echo "$(date -u) #$i" >> activity.log
+            git add activity.log
+            git commit -m "chore: activity $(date -u +%F) #$i"
+          done
+          git push
